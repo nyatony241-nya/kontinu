@@ -415,7 +415,7 @@ function pgCheckout(){if(!cart.qty)return `<section class="band"><div class="wra
 <aside class="sum" aria-label="Récapitulatif"><h2 class="h3" style="font:600 20px var(--f1);margin-bottom:16px">Récapitulatif</h2><div id="sumb">${sumHTML()}</div></aside></div></section>`}
 function refreshCheckout(){const a=$('#shipb'),b=$('#sumb'),c=$('#payb'),b2=$('#sumb2'),t=$('#msumt');if(a)a.innerHTML=shipBlock();if(b)b.innerHTML=sumHTML();if(b2)b2.innerHTML=sumHTML();if(t){const c=calc(cart.qty);t.textContent=c?fcfa(c.total):''}if(c){const v=$('#simres')?.value;c.innerHTML=payArea();if(v&&$('#simres'))$('#simres').value=v}}
 
-function pgReview(){const o=order&&order.status==='confirme'?order:null,v=x=>esc(x||'');
+function pgReview(){if(!REVIEWS_OPEN)return `<section class="band"><div class="wrap narrow"><h1>Avis clients</h1><p class="lead" style="margin-top:12px">Le dépôt de nouveaux avis est fermé pour le moment.</p><p style="margin-top:24px"><a class="btn" href="#avis">Voir les avis</a></p></div></section>`;const o=order&&order.status==='confirme'?order:null,v=x=>esc(x||'');
  return `<section class="band"><div class="wrap narrow"><h1>Donner mon avis</h1><p class="lead" style="margin-top:12px">Votre avis aide les autres clients à choisir. Il est publié tout de suite sur la page.</p>
 <form id="rvform" novalidate style="margin-top:28px">
 <div class="fl"><label for="r_name">Prénom</label><input id="r_name" type="text" maxlength="40" autocomplete="given-name" value="${v(o&&o.name&&o.name.split(' ')[0])}"></div>

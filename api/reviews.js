@@ -5,6 +5,7 @@ import { apiKey, json, sessionStatus } from './_saspay.js';
 import { storeOK, readJSON, writeJSON, listPaths, phoneHash } from './_store.js';
 
 const MAX_SHOWN = 120;
+const REVIEWS_OPEN = false; // dépôt d'avis fermé à la demande de Tony (29/11) : remettre true pour rouvrir
 const clean = (s, n) => String(s ?? '').replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
 const maskPhones = t => t.replace(/\+?\d(?:[\s.-]?\d){7,}/g, '…');
 
@@ -23,6 +24,7 @@ export async function GET() {
 }
 
 export async function POST(request) {
+  if (!REVIEWS_OPEN) return json({ error: 'Le dépôt de nouveaux avis est fermé pour le moment.' }, 403);
   if (!storeOK()) return json({ error: 'Les avis sont momentanément indisponibles.' }, 503);
   let b;
   try { b = await request.json(); } catch { return json({ error: 'Requête invalide.' }, 400); }
