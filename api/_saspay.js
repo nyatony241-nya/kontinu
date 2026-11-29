@@ -2,9 +2,8 @@
 // La clé API reste ici, côté serveur : jamais envoyée au navigateur ni écrite dans le dépôt.
 import crypto from 'node:crypto';
 
-export const PRICE = 22000;          // prix normal unitaire, XAF
-export const OFFER = 10000;          // prix promo unitaire (24 h après la première visite), XAF
-export const PACK2 = 18000;          // pack duo pendant la promo : 2 produits, XAF
+export const PRICE = 10000;          // prix unitaire fixe, XAF (décision de Tony, 29/11)
+export const PACK2 = 18000;          // pack duo : 2 produits, XAF
 export const PROMO_MS = 24 * 60 * 60 * 1000; // durée du prix promo
 const PROMO_GRACE_MS = 10 * 60 * 1000; // tolérance au moment du clic
 export const SHIP_FEE = 0;           // retrait AIC Cargo, Libreville : inclus dans le prix
@@ -62,14 +61,12 @@ export function webhookIsValid(rawBody, signature, timestamp, secret) {
   return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
 
-// Prix : 22 000 l'unité ; pendant les 24 h du jeton signé, 10 000 l'unité et 18 000 la paire.
-export function computeTotal(qty, promo) {
+// Prix fixe : 10 000 l'unité, 18 000 la paire (pack duo). Plus d'offre limitée dans le temps.
+export function computeTotal(qty) {
   const list = PRICE * qty;
-  if (!promoIsValid(promo)) return { list, disc: 0, pack: 0, total: list + SHIP_FEE };
   const pairs = Math.floor(qty / 2);
-  const base = pairs * PACK2 + (qty - 2 * pairs) * OFFER;
-  const disc = (PRICE - OFFER) * qty;
-  return { list, disc, pack: list - disc - base, total: base + SHIP_FEE };
+  const base = pairs * PACK2 + (qty - 2 * pairs) * PRICE;
+  return { list, disc: 0, pack: list - base, total: base + SHIP_FEE };
 }
 
 // Jeton d'offre de bienvenue : signé côté serveur, impossible à fabriquer sans la clé.

@@ -26,7 +26,7 @@ export async function POST(request) {
   if (errs.length) return json({ error: `Informations à corriger : ${errs.join(', ')}.` }, 400);
 
   const ref = newRef();
-  const { pack, disc, total } = computeTotal(qty, b.promo);
+  const { pack, disc, total } = computeTotal(qty);
   const body = {
     amount: `${total}.00`,
     currency: CURRENCY,
