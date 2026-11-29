@@ -563,7 +563,7 @@ document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g
  else if(a==='flow'){flowS=b.dataset.k;$('#flow').innerHTML=flowHTML();document.querySelectorAll('[data-act=flow]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.k===flowS))}
  else if(a==='preset'){auto={w:b.dataset.w,p:b.dataset.k};$('#aw').value=auto.w;$('#ares').innerHTML=autoRes();document.querySelectorAll('[data-act=preset]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.k===auto.p))}
  else if(a==='sq'){selQty=Math.min(maxQ(),Math.max(1,selQty+ +b.dataset.d));$('#selq').textContent=selQty}
- else if(a==='add'||a==='buy'||a==='pack'||a==='buy1'){if(!price())return;if(a==='pack')selQty=2;if(a==='buy1')selQty=1;cart.qty=Math.min(maxQ(),(a==='add'?cart.qty:0)+selQty);saveCart();if(a!=='add'){openDrawer(false);location.hash='commande'}else openDrawer(true)}
+ else if(a==='add'||a==='buy'||a==='pack'||a==='buy1'){if(!price())return;if(a==='pack')selQty=2;if(a==='buy1')selQty=1;cart.qty=Math.min(maxQ(),(a==='add'?cart.qty:0)+selQty);saveCart();px('AddToCart',{...pxItems(selQty),value:toEUR(calc(selQty).total),currency:'EUR'});if(a!=='add'){openDrawer(false);location.hash='commande'}else openDrawer(true)}
  else if(a==='cq'){cart.qty=Math.min(maxQ(),Math.max(1,cart.qty+ +b.dataset.d));saveCart()}
  else if(a==='crm'){cart.qty=0;saveCart()}
  else if(a==='gto')gTo(+b.dataset.i);
@@ -607,7 +607,7 @@ addEventListener('submit',e=>{if(e.target.id!=='coform')return;e.preventDefault(
    const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),25000);
    fetch('/api/checkout',{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({qty:o.qty,name:o.name,phone:o.phone,email:o.email,country:o.country,city:o.city,pm:o.pm,promo:promoOn()&&promoTok&&promoTok.sig?{iat:promoTok.iat,sig:promoTok.sig}:null})})
    .then(r=>{clearTimeout(tm);return r.json().catch(()=>({})).then(j=>({ok:r.ok,j}))}).then(({ok,j})=>{if(!ok||!j.url)throw new Error(j.error||'Le paiement n’a pas pu être lancé. Réessayez dans un instant.');
-    setOrder({...o,ref:j.ref,total:j.total,pack:j.pack||0,disc:j.disc||0,session:j.session,live:true,test:!!j.test,status:'attente'});location.href=j.url})
+    setOrder({...o,ref:j.ref,total:j.total,pack:j.pack||0,disc:j.disc||0,session:j.session,live:true,test:!!j.test,status:'attente'});px('AddPaymentInfo',{...pxItems(o.qty),value:toEUR(j.total),currency:'EUR'});location.href=j.url})
    .catch(err=>{clearTimeout(tm);payBusy=false;refreshCheckout();const m=err&&err.name==='AbortError'?'La connexion est trop lente : réessayez.':(err&&err.message)||'Le paiement n’a pas pu être lancé.';const fe=$('#ferr');if(fe){fe.textContent=m;fe.scrollIntoView({block:'center',behavior:'smooth'})}toast(m)});return}
  if(!(OWNER&&cfg.test.enabled))return;
  o.test=true;o.status=$('#simres').value;setOrder(o);location.hash='paiement-'+o.status});
@@ -618,7 +618,7 @@ window.addEventListener('hashchange',()=>{openDrawer(false);render(true)});
 let pollN=0,pollT=null;
 async function checkPay(manual){const o=order;if(!o||!o.session||o.status!=='attente')return;
  try{const r=await fetch('/api/status?session='+encodeURIComponent(o.session),{cache:'no-store'});const j=await r.json();
-  if(r.ok&&j.status&&j.status!=='attente'){setOrder({...o,status:j.status});location.hash='paiement-'+j.status;return}
+  if(r.ok&&j.status&&j.status!=='attente'){setOrder({...o,status:j.status});if(j.status==='confirme')pxPurchase({...o,status:j.status});location.hash='paiement-'+j.status;return}
   if(manual)toast('Paiement toujours en attente de confirmation')}catch(e){if(manual)toast('Vérification impossible pour le moment')}
  clearTimeout(pollT);if(!manual&&route().p==='paiement-attente'&&++pollN<40)pollT=setTimeout(checkPay,5000)}
 (async()=>{try{const u=new URL(location.href),t=u.searchParams.get('paytest');
@@ -633,6 +633,19 @@ setInterval(()=>{if(!promoTok||promoTok.done)return;const l=promoLeft();document
 window.addEventListener('pageshow',e=>{if(payBusy||e.persisted){payBusy=false;if(route().p==='commande')refreshCheckout();else render()}});
 
 (async()=>{if(!/^https?:$/.test(location.protocol)||window.claude)return;try{const r=await fetch('/api/reviews',{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j&&Array.isArray(j.reviews)&&j.reviews.length){RV=j.reviews.map(normRv);if(route().p==='')render()}}catch(e){}})();
+/* ---------- Pixel Meta (inactif tant que PIXEL_ID est vide) ---------- */
+const PIXEL_ID='';
+const toEUR=x=>Math.round((+x||0)/655.957*100)/100; // parité fixe XAF/EUR : valeurs envoyées en euros
+const px=(ev,data,opt)=>{try{if(window.fbq&&PIXEL_ID)fbq('track',ev,data||{},opt||{})}catch(e){}};
+const pxItems=q=>({contents:[{id:cfg.product.ref||'UPS1202A',quantity:q}],content_type:'product',content_name:cfg.product.name});
+(()=>{if(!/^\d{10,20}$/.test(PIXEL_ID)||!/^https:$/.test(location.protocol)||window.claude)return;
+ !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+ fbq('init',PIXEL_ID);fbq('track','PageView');
+ px('ViewContent',{...pxItems(1),content_ids:[cfg.product.ref||'UPS1202A'],value:toEUR(promoTok&&!promoOn()?price():(offerP()||price())),currency:'EUR'});
+ if(route().p==='commande'&&cart.qty)px('InitiateCheckout',{...pxItems(cart.qty),num_items:cart.qty,value:toEUR(calc(cart.qty).total),currency:'EUR'})})();
+addEventListener('hashchange',()=>{if(route().p==='commande'&&cart.qty)px('InitiateCheckout',{...pxItems(cart.qty),num_items:cart.qty,value:toEUR(calc(cart.qty).total),currency:'EUR'})});
+function pxPurchase(o){if(!o||!o.ref)return;const done=LS.get('kt_px',{});if(done[o.ref])return;px('Purchase',{...pxItems(o.qty),num_items:o.qty,value:toEUR(o.total),currency:'EUR'},{eventID:o.ref});if(window.fbq&&PIXEL_ID){done[o.ref]=1;LS.set('kt_px',done)}}
+if(order&&order.status==='confirme')setTimeout(()=>pxPurchase(order),800);
 /* ---------- Démarrage et données partagées ---------- */
 render(true);
 (async()=>{const C=window.claude;if(!C||typeof C.use!=='function')return;
