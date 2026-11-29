@@ -137,6 +137,8 @@ Les données collectées lors de la commande sont traitées conformément à la 
 Article 11 – Droit applicable
 Les présentes conditions sont soumises au droit gabonais.`,privacy:`Données collectées : lors d’une commande, nous recueillons votre nom, votre numéro de téléphone, votre adresse e-mail, votre pays et votre ville.
 
+Mesure publicitaire : le site utilise le pixel Meta (Facebook) pour mesurer l’efficacité de ses publicités : pages consultées, ajout au panier, début de commande et commande payée, avec le montant. Meta peut déposer des cookies et recevoir des informations techniques sur votre navigateur ; vous pouvez les bloquer dans les réglages de votre navigateur ou de votre compte Facebook. Aucune donnée de paiement n’est transmise.
+
 Avis clients : si vous publiez un avis, votre prénom, votre ville, votre pays, votre note, votre texte et la date sont affichés publiquement sur le site. Si vous indiquez une référence de commande pour obtenir la mention « Achat vérifié », votre numéro de téléphone sert uniquement à retrouver la commande : il n’est ni publié ni conservé en clair. Pour faire retirer votre avis, contactez le service client.
 
 Utilisation : ces données servent uniquement à traiter votre commande, à vous contacter à l’arrivée de votre colis et à assurer le service après-vente. Elles ne sont ni vendues ni cédées à des tiers à des fins commerciales.
@@ -633,7 +635,7 @@ window.addEventListener('pageshow',e=>{if(payBusy||e.persisted){payBusy=false;if
 
 (async()=>{if(!/^https?:$/.test(location.protocol)||window.claude)return;try{const r=await fetch('/api/reviews',{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j&&Array.isArray(j.reviews)&&j.reviews.length){RV=j.reviews.map(normRv);if(route().p==='')render()}}catch(e){}})();
 /* ---------- Pixel Meta (inactif tant que PIXEL_ID est vide) ---------- */
-const PIXEL_ID='';
+const PIXEL_ID='4441907706063700';
 const toEUR=x=>Math.round((+x||0)/655.957*100)/100; // parité fixe XAF/EUR : valeurs envoyées en euros
 const px=(ev,data,opt)=>{try{if(window.fbq&&PIXEL_ID)fbq('track',ev,data||{},opt||{})}catch(e){}};
 const pxItems=q=>({contents:[{id:cfg.product.ref||'UPS1202A',quantity:q}],content_type:'product',content_name:cfg.product.name});
