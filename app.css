@@ -434,3 +434,15 @@ body.hasbar{padding-bottom:76px}
 @media(max-width:760px){.pains,.offer-grid,.risk{grid-template-columns:minmax(0,1fr)}.agit{font-size:18px}}
 .sold{display:flex;gap:8px;align-items:center;margin-top:14px;font-size:15px}
 .sold .ic{color:var(--brand);flex:none}
+
+/* Avis clients */
+.vbadge{display:inline-flex;align-items:center;gap:4px;color:var(--brand2);font-weight:600}
+.vbadge .ic{width:14px;height:14px}
+.lbl{display:block;font-weight:600;margin-bottom:8px}
+.rate{display:flex;gap:6px}
+.rate .st{font-size:34px;line-height:1;background:none;border:0;padding:2px;color:var(--line);cursor:pointer}
+.rate .st.on{color:#f5b301}
+.vdet{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:6px 0 18px}
+.vdet summary{cursor:pointer;font-weight:600}
+.hpot{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.sold.center{width:fit-content;max-width:100%;margin-inline:auto;text-align:left}

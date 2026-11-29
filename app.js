@@ -137,6 +137,8 @@ Les données collectées lors de la commande sont traitées conformément à la 
 Article 11 – Droit applicable
 Les présentes conditions sont soumises au droit gabonais.`,privacy:`Données collectées : lors d’une commande, nous recueillons votre nom, votre numéro de téléphone, votre adresse e-mail, votre pays et votre ville.
 
+Avis clients : si vous publiez un avis, votre prénom, votre ville, votre pays, votre note, votre texte et la date sont affichés publiquement sur le site. Si vous indiquez une référence de commande pour obtenir la mention « Achat vérifié », votre numéro de téléphone sert uniquement à retrouver la commande : il n’est ni publié ni conservé en clair. Pour faire retirer votre avis, contactez le service client.
+
 Utilisation : ces données servent uniquement à traiter votre commande, à vous contacter à l’arrivée de votre colis et à assurer le service après-vente. Elles ne sont ni vendues ni cédées à des tiers à des fins commerciales.
 
 Paiement : le paiement est réalisé sur la page sécurisée du prestataire de paiement. Nous ne recevons ni ne conservons vos données de carte ni vos codes Mobile Money.
@@ -176,6 +178,8 @@ let cfg=merge(DEF,null),remote=null,dirty=false,OWNER=false,LOCAL=false,DB=null,
 if(LS.get('kt_preview',0)===1){LOCAL=true;OWNER=true;cfg=merge(DEF,LS.get('kt_cfg_local',null))}
 let cart=LS.get('kt_cart',{qty:0});if(!(cart&&Number.isInteger(cart.qty)))cart={qty:0};
 let order=LS.get('kt_order',null);
+let RV=[];const monthYear=d=>{try{return new Intl.DateTimeFormat('fr',{month:'long',year:'numeric'}).format(new Date(d))}catch(e){return ''}};
+const normRv=r=>({name:r.name,city:r.city||'',country:r.country||'',rating:r.rating,text:r.text,date:monthYear(r.at),verified:!!r.verified});
 let form=LS.get('kt_form2',{});
 let flowS='cut',selQty=1,gi=0,compatV={v:'',a:'',c:''},auto={w:'8',p:'r'},showJson=false,drawerOpen=false;
 
@@ -204,7 +208,7 @@ const todo=t=>OWNER?`<span class="todo">À compléter : ${esc(t)}</span>`:'';
 const START={paiement:'de la confirmation du paiement',expedition:'de l’expédition de la commande'};
 const delayTxt=()=>`${num(cfg.ship.days)||7} jours${cfg.ship.type?' '+cfg.ship.type:''}${cfg.ship.start?' à compter '+START[cfg.ship.start]:''}`;
 const providerOK=()=>!!(cfg.pay.provider&&cfg.pay.physical&&cfg.pay.cards&&cfg.pay.gabon);
-const reviews=()=>cfg.reviews.filter(r=>has(r.text)&&has(r.name)&&num(r.rating));
+const reviews=()=>[...RV,...cfg.reviews.filter(r=>has(r.text)&&has(r.name)&&num(r.rating))];
 const shipOK=()=>form.country===cfg.ship.country&&norm(form.f_city)===norm(cfg.ship.city)&&norm(cfg.ship.city)!=='';
 
 /* ---------- Schéma de la coupure ---------- */
@@ -355,7 +359,7 @@ ${rv.length?`<a class="rate" href="#avis"><span class="stars" aria-hidden="true"
 <section class="band"><div class="duo rev"><div class="pic"><img src="img/boite.webp" alt="Contenu de la boîte : mini-onduleur, notice, câble séparateur, boîte" loading="lazy"></div>
 <div><h2>Dans la boîte</h2>${boxList()}<p class="mute" style="margin-top:22px">Compact, il tient dans la main et se glisse derrière votre box ou votre routeur.</p></div></div></section>
 
-${rv.length?`<section class="band soft" id="avis"><div class="reviews"><h2>Avis clients</h2><p class="lead" style="margin-top:10px"><span class="stars">${stars(avg)}</span> ${nf.format(Math.round(avg*10)/10)}/5 sur ${rv.length} avis</p><div class="rgrid">${rv.map(r=>`<div class="rv"><span class="stars" aria-label="${num(r.rating)} sur 5">${stars(num(r.rating))}</span><p>${esc(r.text)}</p><p class="who"><b style="color:var(--ink)">${esc(r.name)}</b>${r.country?' · '+esc(cname(r.country)):''}${r.date?' · '+esc(r.date):''}${r.verified?' · Achat vérifié':''}</p></div>`).join('')}</div></div></section>`:OWNER?`<section class="band soft" id="avis"><div class="reviews"><h2>Avis clients</h2><p class="mute" style="margin-top:10px">Cette section apparaîtra dès que vous aurez ajouté de vrais avis d’acheteurs dans l’administration.</p>${todo('avis réels d’acheteurs')}</div></section>`:''}
+<section class="band soft" id="avis"><div class="reviews"><h2>Avis clients</h2>${rv.length?`<p class="lead" style="margin-top:10px"><span class="stars">${stars(avg)}</span> ${nf.format(Math.round(avg*10)/10)}/5 sur ${rv.length} avis</p>`:`<p class="lead" style="margin-top:10px">Vous utilisez déjà le mini-onduleur&nbsp;? Soyez le premier à donner votre avis.</p>`}<p style="margin-top:18px"><a class="btn sec" href="#donner-avis">${ic('chat')}Donner mon avis</a></p>${rv.length?`<div class="rgrid">${rv.map(r=>`<div class="rv"><span class="stars" aria-label="${num(r.rating)} sur 5">${stars(num(r.rating))}</span><p>${esc(r.text)}</p><p class="who"><b style="color:var(--ink)">${esc(r.name)}</b>${r.city?' · '+esc(r.city):''}${r.country?(r.city?', ':' · ')+esc(cname(r.country)):''}${r.date?' · '+esc(r.date):''}${r.verified?' · <span class="vbadge">'+ic('check')+'Achat vérifié</span>':''}</p></div>`).join('')}</div>`:''}</div></section>
 
 ${p?`<section class="band" id="offre"><div class="wrap"><h2 class="center">Votre offre aujourd’hui</h2><p class="lead center" style="margin:14px auto 0;max-width:40em">Moins de ${Math.ceil(unitNow()/365/10)*10}&nbsp;FCFA par jour sur un an, sans carburant ni abonnement : il se recharge tout seul au retour du courant.</p>
 <p class="sold center" style="justify-content:center">${ic('check')}<span>Déjà vendu à <b>plusieurs centaines d’exemplaires</b></span></p><div class="offer-grid"><div class="stack"><h3>Ce que vous recevez</h3><ul><li>${ic('check')}<span>Le mini-onduleur WGP 12 V : batterie 22,2 Wh et 4 protections</span></li><li>${ic('check')}<span>Le câble séparateur pour alimenter routeur et boîtier fibre en même temps</span></li><li>${ic('check')}<span>L’aide à la compatibilité avant achat : envoyez-nous la photo de l’étiquette</span></li><li>${ic('check')}<span>Le retrait chez notre partenaire de transport, inclus dans le prix</span></li><li>${ic('check')}<span>La garantie ${w?esc(wm):'3 mois'} : échange si défectueux</span></li><li>${ic('check')}<span><b>Remboursé sous 7 jours</b> s’il ne marche pas avec votre box</span></li></ul></div>
@@ -409,6 +413,22 @@ function pgCheckout(){if(!cart.qty)return `<section class="band"><div class="wra
 <aside class="sum" aria-label="Récapitulatif"><h2 class="h3" style="font:600 20px var(--f1);margin-bottom:16px">Récapitulatif</h2><div id="sumb">${sumHTML()}</div></aside></div></section>`}
 function refreshCheckout(){const a=$('#shipb'),b=$('#sumb'),c=$('#payb'),b2=$('#sumb2'),t=$('#msumt');if(a)a.innerHTML=shipBlock();if(b)b.innerHTML=sumHTML();if(b2)b2.innerHTML=sumHTML();if(t){const c=calc(cart.qty);t.textContent=c?fcfa(c.total):''}if(c){const v=$('#simres')?.value;c.innerHTML=payArea();if(v&&$('#simres'))$('#simres').value=v}}
 
+function pgReview(){const o=order&&order.status==='confirme'?order:null,v=x=>esc(x||'');
+ return `<section class="band"><div class="wrap narrow"><h1>Donner mon avis</h1><p class="lead" style="margin-top:12px">Votre avis aide les autres clients à choisir. Il est publié tout de suite sur la page.</p>
+<form id="rvform" novalidate style="margin-top:28px">
+<div class="fl"><label for="r_name">Prénom</label><input id="r_name" type="text" maxlength="40" autocomplete="given-name" value="${v(o&&o.name&&o.name.split(' ')[0])}"></div>
+<div class="grid2"><div class="fl"><label for="r_city">Ville <span class="mute">(facultatif)</span></label><input id="r_city" type="text" maxlength="40" autocomplete="address-level2" value="${v(o&&o.city)}"></div>
+<div class="fl"><label for="r_country">Pays</label><select id="r_country"><option value="">—</option>${COUNTRIES.map(([c,n])=>`<option value="${c}"${(o&&o.country||'GA')===c?' selected':''}>${esc(n)}</option>`).join('')}</select></div></div>
+<div class="fl"><span class="lbl">Votre note</span><div class="rate" role="radiogroup" aria-label="Note sur 5">${[1,2,3,4,5].map(n=>`<button type="button" class="st" data-act="rate" data-v="${n}" role="radio" aria-checked="false" aria-label="${n} étoile${n>1?'s':''}">★</button>`).join('')}</div><input type="hidden" id="r_rating" value=""></div>
+<div class="fl"><label for="r_text">Votre avis</label><textarea id="r_text" rows="5" maxlength="600" placeholder="Votre installation, l’autonomie pendant les coupures, le retrait…"></textarea></div>
+<details class="vdet"${o?' open':''}><summary>J’ai commandé sur ce site <span class="mute">(facultatif)</span></summary><p class="hint" style="margin:10px 0 14px">Avec votre référence de commande et le téléphone utilisé pour la commande, votre avis affichera « Achat vérifié ».</p>
+<div class="grid2"><div class="fl"><label for="r_ref">Référence de commande</label><input id="r_ref" type="text" placeholder="CMD-…" autocapitalize="characters" value="${v(o&&o.ref)}"></div>
+<div class="fl"><label for="r_phone">Téléphone de la commande</label><input id="r_phone" type="tel" autocomplete="tel" value="${v(o&&o.phone)}"></div></div></details>
+<div class="hpot" aria-hidden="true"><label>Site web<input id="r_web" tabindex="-1" autocomplete="off"></label></div>
+<p class="err" id="rerr" role="alert"></p>
+<button class="btn wide" id="rbtn" type="submit">Publier mon avis</button>
+<p class="small mute" style="margin-top:12px">Les liens et les numéros de téléphone sont retirés des avis. Votre prénom, votre ville et votre note sont publiés ; votre téléphone ne l’est jamais.</p>
+</form></div></section>`}
 const RES={
  confirme:['check','','Commande confirmée',()=>`Votre commande est confirmée. Vous serez contacté lorsque votre colis arrivera à notre point de retrait de ${esc(cfg.ship.city||'votre ville')}.`],
  refuse:['x','ko','Paiement refusé',()=>'Votre paiement n’a pas été accepté. Aucune commande n’a été confirmée.'],
@@ -418,7 +438,7 @@ const RES={
 function pgRes(st){const o=order;
  if(!o||o.status!==st)return `<section class="band"><div class="wrap narrow"><h1>Aucune commande en cours</h1><p class="lead" style="margin-top:12px">Nous ne trouvons pas de commande avec ce statut dans ce navigateur.</p><p style="margin-top:24px"><a class="btn" href="#">Retour à la boutique</a></p></div></section>`;
  const [i,k,t,m]=RES[st];
- const acts={confirme:'<a class="btn" href="#">Retour à la boutique</a>',refuse:'<a class="btn" href="#commande">Réessayer le paiement</a><a class="btn sec" href="#contact">Contacter le service client</a>',annule:'<a class="btn" href="#commande">Reprendre le paiement</a><button class="btn sec" data-act="cart">Voir le panier</button>',attente:'<button class="btn" data-act="refresh">Actualiser le statut</button><a class="btn sec" href="#contact">Contacter le service client</a>'}[st];
+ const acts={confirme:'<a class="btn" href="#">Retour à la boutique</a><a class="btn sec" href="#donner-avis">Donner mon avis</a>',refuse:'<a class="btn" href="#commande">Réessayer le paiement</a><a class="btn sec" href="#contact">Contacter le service client</a>',annule:'<a class="btn" href="#commande">Reprendre le paiement</a><button class="btn sec" data-act="cart">Voir le panier</button>',attente:'<button class="btn" data-act="refresh">Actualiser le statut</button><a class="btn sec" href="#contact">Contacter le service client</a>'}[st];
  return `<section class="band"><div class="wrap narrow">${o.test?'<p class="testban">Simulation de test : aucune transaction réelle</p>':''}<div class="result"><div class="rico ${k}">${ic(i)}</div><div><h1>${t}</h1><p class="lead" style="margin-top:14px;color:var(--ink)">${m()}</p>
 <div class="refbox"><span class="mute">Référence de commande</span><b>${esc(o.ref)}</b></div>
 <dl class="tot"><dt>${esc(cfg.product.name)} × ${o.qty}</dt><dd>${fcfa(o.unit*o.qty)}</dd>${o.disc?`<dt>Prix promo 24 h</dt><dd>−${fcfa(o.disc)}</dd>`:''}${o.pack?`<dt>Remise pack duo</dt><dd>−${fcfa(o.pack)}</dd>`:''}<dt>Livraison</dt><dd>${o.fee===0?'Incluse':fcfa(o.fee)}</dd><dt class="grand">Total (XAF)</dt><dd class="grand">${fcfa(o.total)}</dd></dl>
@@ -485,7 +505,7 @@ ${F('Confirmation écrite : la vente de produits physiques est autorisée','pay.
 </div></div></section>`}
 
 /* ---------- Habillage, routage ---------- */
-const PAGES={commande:pgCheckout,'paiement-confirme':()=>pgRes('confirme'),'paiement-refuse':()=>pgRes('refuse'),'paiement-annule':()=>pgRes('annule'),'paiement-attente':()=>pgRes('attente'),cgv:()=>pgLegal('cgv'),confidentialite:()=>pgLegal('confidentialite'),retours:()=>pgLegal('retours'),garantie:()=>pgLegal('garantie'),reclamations:()=>pgLegal('reclamations'),livraison:pgShipping,vendeur:pgSeller,admin:pgAdmin};
+const PAGES={commande:pgCheckout,'donner-avis':pgReview,'paiement-confirme':()=>pgRes('confirme'),'paiement-refuse':()=>pgRes('refuse'),'paiement-annule':()=>pgRes('annule'),'paiement-attente':()=>pgRes('attente'),cgv:()=>pgLegal('cgv'),confidentialite:()=>pgLegal('confidentialite'),retours:()=>pgLegal('retours'),garantie:()=>pgLegal('garantie'),reclamations:()=>pgLegal('reclamations'),livraison:pgShipping,vendeur:pgSeller,admin:pgAdmin};
 const route=()=>{const h=decodeURIComponent(location.hash.slice(1));return PAGES[h]?{p:h}:{p:'',a:h==='panier'?'':h,cart:h==='panier'}};
 function chrome(){const n=cfg.shop.name||'Boutique';$('#brand').textContent=n;
  const cn=$('#cartn');cn.textContent=cart.qty;cn.hidden=!cart.qty;
@@ -534,6 +554,7 @@ function validate(){const v=id=>($('#'+id)?.value||'').trim(),errs=[],mark=(id,b
 
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){e.preventDefault();go(g.dataset.go);return}
  const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+ if(a==='rate'){const n=+b.dataset.v;$('#r_rating').value=n;document.querySelectorAll('.rate .st').forEach(x=>{x.classList.toggle('on',+x.dataset.v<=n);x.setAttribute('aria-checked',+x.dataset.v===n?'true':'false')});return}
  if(a==='menu'){const o=$('#nav').classList.toggle('open');b.setAttribute('aria-expanded',o)}
  else if(a==='cart'){openDrawer(true)}
  else if(a==='close'){openDrawer(false)}
@@ -567,7 +588,16 @@ document.addEventListener('input',onField);document.addEventListener('change',on
 document.addEventListener('change',async e=>{if(e.target.id!=='upl'||!ASSETS)return;const fs=[...e.target.files].filter(f=>f.type.startsWith('image/'));
  for(const f of fs){try{const r=await ASSETS.upload(f);cfg.photos.push({id:String(r.id),alt:''});markDirty()}catch(err){toast('Échec du téléversement d’une photo')}}
  render();if(fs.length)toast('Photos ajoutées : pensez à enregistrer')});
-document.addEventListener('submit',e=>{if(e.target.id!=='coform')return;e.preventDefault();
+document.addEventListener('submit',async e=>{if(e.target.id!=='rvform')return;e.preventDefault();const g=id=>($('#'+id)?.value||'').trim(),err=$('#rerr'),btn=$('#rbtn');
+ const body={name:g('r_name'),city:g('r_city'),country:g('r_country'),rating:+g('r_rating'),text:g('r_text'),ref:g('r_ref'),phone:g('r_phone'),website:g('r_web'),session:order&&order.ref&&g('r_ref').toUpperCase()===order.ref?order.session:undefined};
+ const bad=body.name.length<2?'Indiquez votre prénom.':!body.rating?'Choisissez une note en touchant les étoiles.':body.text.length<10?'Votre avis doit faire au moins 10 caractères.':'';
+ if(bad){err.textContent=bad;err.scrollIntoView({block:'center',behavior:'smooth'});return}
+ err.textContent='';btn.disabled=true;btn.textContent='Publication…';
+ try{const r=await fetch('/api/reviews',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(20000)});const j=await r.json().catch(()=>({}));
+  if(!r.ok||!j.ok)throw new Error(j.error||'Votre avis n’a pas pu être publié. Réessayez.');
+  if(j.review)RV=[normRv(j.review),...RV];location.hash='';setTimeout(()=>{document.getElementById('avis')?.scrollIntoView({behavior:'smooth'});toast('Merci ! Votre avis est publié.')},150)}
+ catch(x){err.textContent=x.name==='TimeoutError'?'La connexion est trop lente : réessayez.':x.message;btn.disabled=false;btn.textContent='Publier mon avis'}});
+addEventListener('submit',e=>{if(e.target.id!=='coform')return;e.preventDefault();
  const errs=validate();$('#ferr').textContent=errs.join(' ');if(errs.length){toast(errs[0]);$('#ferr').scrollIntoView({block:'center',behavior:'smooth'});return}
  const p=price(),f=fee(),q=cart.qty;if(!(p&&f!==null&&q&&shipOK()))return;
  const c0=calc(q);const o={ref:mkRef(),qty:q,unit:p,fee:f,pack:c0.pack,disc:c0.disc,total:c0.total,name:$('#f_name').value.trim(),phone:$('#f_phone').value.trim(),email:$('#f_email').value.trim(),country:form.country,city:form.f_city,pm:form.pm||'carte',at:new Date().toISOString(),status:'attente'};
@@ -600,6 +630,7 @@ window.addEventListener('hashchange',()=>{if(order&&order.session&&order.status=
 setInterval(()=>{if(!promoTok||promoTok.done)return;const l=promoLeft();document.querySelectorAll('.pt').forEach(e=>{e.textContent=mmss(l)});if(l<=0){promoTok.done=1;LS.set('kt_offer',promoTok);if(route().p==='commande')refreshCheckout();else render()}},1000);
 window.addEventListener('pageshow',e=>{if(payBusy||e.persisted){payBusy=false;if(route().p==='commande')refreshCheckout();else render()}});
 
+(async()=>{if(!/^https?:$/.test(location.protocol)||window.claude)return;try{const r=await fetch('/api/reviews');if(!r.ok)return;const j=await r.json();if(j&&Array.isArray(j.reviews)&&j.reviews.length){RV=j.reviews.map(normRv);if(route().p==='')render()}}catch(e){}})();
 /* ---------- Démarrage et données partagées ---------- */
 render(true);
 (async()=>{const C=window.claude;if(!C||typeof C.use!=='function')return;

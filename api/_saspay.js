@@ -86,3 +86,25 @@ export function promoIsValid(promo) {
   const a = Buffer.from(signPromo(iat)), b = Buffer.from(sig);
   return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
+
+// Statut d'une session de paiement, relu chez SasPay : 'confirme' | 'refuse' | 'annule' | 'attente'.
+export async function sessionStatus(id) {
+  const r = await saspay(`/checkout-sessions/${encodeURIComponent(id)}/status/`);
+  const d = r.data && r.data.data;
+  if (r.status < 200 || r.status >= 300 || !d) return { status: 'attente', http: r.status, error: r.data && r.data.error };
+  const s = String(d.status || '').toUpperCase();
+  const t = String(d.transaction_status || '').toUpperCase();
+  if (s === 'EXPIRED' || s === 'CANCELLED') return { status: 'annule' };
+  if (t === 'FAILED') return { status: 'refuse' };
+  if (s === 'PAID' && (!t || t === 'SUCCESS')) {
+    // Double contrôle : si un identifiant de paiement est fourni, seul « SUCCESS » au verify confirme.
+    const pid = d.payment_id || d.transaction_id || (d.transaction && d.transaction.id);
+    if (pid && /^[A-Za-z0-9_-]{4,80}$/.test(String(pid))) {
+      const v = await saspay(`/payments/${encodeURIComponent(pid)}/verify/`);
+      const vs = String(v.data && v.data.data && v.data.data.status || '').toUpperCase();
+      return { status: vs === 'SUCCESS' ? 'confirme' : vs === 'FAILED' ? 'refuse' : 'attente' };
+    }
+    return { status: 'confirme' };
+  }
+  return { status: 'attente' };
+}

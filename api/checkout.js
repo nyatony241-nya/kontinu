@@ -1,4 +1,5 @@
 // Crée une session de paiement hébergée SasPay. Le montant est toujours calculé ici, jamais repris du navigateur.
+import { storeOK, writeJSON, phoneHash } from './_store.js';
 import { MAX_QTY, CURRENCY, apiKey, isTest, appUrl, json, saspay, publicError, norm, newRef, computeTotal } from './_saspay.js';
 
 export async function POST(request) {
@@ -47,6 +48,10 @@ export async function POST(request) {
     const d = r.data && r.data.data;
     if (r.status >= 200 && r.status < 300 && r.data && r.data.success !== false && d && d.checkout_url && d.id) {
       console.log(JSON.stringify({ evt: 'checkout_created', ref, session: d.id, total, qty, pack, disc, test: isTest() }));
+      if (storeOK()) {
+        try { await writeJSON(`orders/${ref}.json`, { session: String(d.id), ph: phoneHash(phoneDigits), at: new Date().toISOString() }); }
+        catch (e) { console.error(JSON.stringify({ evt: 'order_store_error', ref, message: String(e && e.message) })); }
+      }
       return json({ ref, session: String(d.id), url: d.checkout_url, total, pack, disc, test: isTest() });
     }
     console.error(JSON.stringify({ evt: 'checkout_error', ref, status: r.status, error: r.data && (r.data.error || r.data) }));
