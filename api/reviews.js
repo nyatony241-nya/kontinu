@@ -14,7 +14,7 @@ export async function GET() {
     const blobs = (await listPaths('reviews/')).sort((a, b) => new Date(b.uploadedAt) - new Date(a.uploadedAt)).slice(0, MAX_SHOWN);
     const items = (await Promise.all(blobs.map(b => readJSON(b.pathname).catch(() => null)))).filter(r => r && !r.hidden);
     return new Response(JSON.stringify({ reviews: items }), {
-      headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=0, s-maxage=20, stale-while-revalidate=120' }
+      headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }
     });
   } catch (e) {
     console.error(JSON.stringify({ evt: 'reviews_list_error', message: String(e && e.message) }));

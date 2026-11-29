@@ -630,7 +630,7 @@ window.addEventListener('hashchange',()=>{if(order&&order.session&&order.status=
 setInterval(()=>{if(!promoTok||promoTok.done)return;const l=promoLeft();document.querySelectorAll('.pt').forEach(e=>{e.textContent=mmss(l)});if(l<=0){promoTok.done=1;LS.set('kt_offer',promoTok);if(route().p==='commande')refreshCheckout();else render()}},1000);
 window.addEventListener('pageshow',e=>{if(payBusy||e.persisted){payBusy=false;if(route().p==='commande')refreshCheckout();else render()}});
 
-(async()=>{if(!/^https?:$/.test(location.protocol)||window.claude)return;try{const r=await fetch('/api/reviews');if(!r.ok)return;const j=await r.json();if(j&&Array.isArray(j.reviews)&&j.reviews.length){RV=j.reviews.map(normRv);if(route().p==='')render()}}catch(e){}})();
+(async()=>{if(!/^https?:$/.test(location.protocol)||window.claude)return;try{const r=await fetch('/api/reviews',{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j&&Array.isArray(j.reviews)&&j.reviews.length){RV=j.reviews.map(normRv);if(route().p==='')render()}}catch(e){}})();
 /* ---------- Démarrage et données partagées ---------- */
 render(true);
 (async()=>{const C=window.claude;if(!C||typeof C.use!=='function')return;
